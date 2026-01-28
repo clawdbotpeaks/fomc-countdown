@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FOMC Countdown | Fed Decision Tracker</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .fed-logo {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        .countdown-container {
+            background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,212,255,0.1));
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+        }
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .time-block {
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            padding: 25px 30px;
+            min-width: 100px;
+            text-align: center;
+        }
+        .time-value {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: #00ff88;
+            line-height: 1;
+        }
+        .time-label {
+            color: #888;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+        .event-time {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1.2em;
+            color: #888;
+        }
+        .event-time strong { color: #fff; }
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .market-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        .market-card .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .market-card .value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+        .market-card.btc .value { color: #f7931a; }
+        .market-card.fear .value { color: #ff6b6b; }
+        .market-card.position .value { color: #00ff88; }
+        .scenario-section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .scenario-section h2 {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .scenarios {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .scenario {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .scenario.dovish { background: rgba(0,255,136,0.15); border: 1px solid rgba(0,255,136,0.3); }
+        .scenario.neutral { background: rgba(255,212,59,0.15); border: 1px solid rgba(255,212,59,0.3); }
+        .scenario.hawkish { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.3); }
+        .scenario .emoji { font-size: 2em; margin-bottom: 10px; }
+        .scenario .title { font-weight: 700; margin-bottom: 5px; }
+        .scenario .effect { font-size: 0.9em; color: #888; }
+        .expectation {
+            background: linear-gradient(135deg, rgba(255,212,59,0.1), rgba(255,107,59,0.1));
+            border: 1px solid rgba(255,212,59,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .expectation h3 { margin-bottom: 15px; }
+        .expectation .big { font-size: 2.5em; font-weight: 700; color: #ffd43b; }
+        .footer {
+            text-align: center;
+            color: #444;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+        @media (max-width: 600px) {
+            .scenarios { grid-template-columns: 1fr; }
+            .time-value { font-size: 2.5em; }
+            h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="container">
+        <div class="header">
+            <div class="fed-logo">🏛️</div>
+            <h1>FOMC Decision Countdown</h1>
+            <div class="subtitle">Federal Reserve Interest Rate Announcement</div>
+        </div>
+
+        <div class="countdown-container">
+            <div class="countdown" id="countdown">
+                <div class="time-block">
+                    <div class="time-value" id="hours">--</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <div class="time-block">
+                    <div class="time-value" id="minutes">--</div>
+                    <div class="time-label">Minutes</div>
+                </div>
+                <div class="time-block">
+                    <div class="time-value" id="seconds">--</div>
+                    <div class="time-label">Seconds</div>
+                </div>
+            </div>
+            <div class="event-time">
+                <strong>January 28, 2026</strong> at <strong>2:00 PM ET</strong><br>
+                Press Conference at 2:30 PM ET
+            </div>
+        </div>
+
+        <div class="market-grid">
+            <div class="market-card btc">
+                <div class="label">Bitcoin Price</div>
+                <div class="value" id="btc-price">$--</div>
+            </div>
+            <div class="market-card fear">
+                <div class="label">Fear & Greed</div>
+                <div class="value" id="fear-greed">--</div>
+            </div>
+            <div class="market-card position">
+                <div class="label">Our Position</div>
+                <div class="value">300x</div>
+                <div style="color:#888;font-size:0.8em;margin-top:5px;">BTC > $87,750</div>
+            </div>
+        </div>
+
+        <div class="expectation">
+            <h3>📊 Market Expectation</h3>
+            <div class="big">NO CHANGE</div>
+            <div style="color:#888;margin-top:10px;">100% of economists expect rates to hold at 3.50-3.75%</div>
+        </div>
+
+        <div class="scenario-section">
+            <h2>🎯 Possible Outcomes</h2>
+            <div class="scenarios">
+                <div class="scenario dovish">
+                    <div class="emoji">🟢</div>
+                    <div class="title">Dovish</div>
+                    <div class="effect">BTC Pumps 📈</div>
+                </div>
+                <div class="scenario neutral">
+                    <div class="emoji">⚪</div>
+                    <div class="title">Neutral</div>
+                    <div class="effect">Sideways ➡️</div>
+                </div>
+                <div class="scenario hawkish">
+                    <div class="emoji">🔴</div>
+                    <div class="title">Hawkish</div>
+                    <div class="effect">BTC Dumps 📉</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Auto-updates every second | Part of the $1000 Challenge
+        </div>
+    </div>
+
+    <script>
+        const FOMC_TIME = new Date('2026-01-28T19:00:00Z'); // 2pm ET = 7pm UTC
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = FOMC_TIME - now;
+            
+            if (diff <= 0) {
+                document.getElementById('hours').textContent = '🔴';
+                document.getElementById('minutes').textContent = 'LIVE';
+                document.getElementById('seconds').textContent = '🔴';
+                return;
+            }
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        async function updateMarket() {
+            try {
+                const btcRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+                const btcData = await btcRes.json();
+                document.getElementById('btc-price').textContent = '$' + btcData.bitcoin.usd.toLocaleString();
+                
+                const fgRes = await fetch('https://api.alternative.me/fng/');
+                const fgData = await fgRes.json();
+                const fg = fgData.data[0];
+                const fgEl = document.getElementById('fear-greed');
+                fgEl.textContent = fg.value + ' ' + (fg.value < 25 ? '😰' : fg.value > 75 ? '🤑' : '😐');
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        updateCountdown();
+        updateMarket();
+        setInterval(updateCountdown, 1000);
+        setInterval(updateMarket, 60000);
+    </script>
+</body>
+</html>
